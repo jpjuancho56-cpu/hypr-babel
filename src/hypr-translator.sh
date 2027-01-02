@@ -68,36 +68,30 @@ hypr_trans_handle_clipboard() {
     echo -e "${HYPR_TRANS_GREEN}🌐 Traducción (Español):${ENDCOLOR}"
     echo "$translation"
     echo ""
+}
+
+send_translation_API() {
+    local text="$1" word_count="$2" translation="$3"
 
     if ((word_count > DETAILED_TRANSLATION_THRESHOLD)); then
-        send_event "$current_text" "$word_count" "$translation"
+        local json
+        json=$(jq -n \
+            --arg original_text "$text" \
+            --arg translation "$translation" \
+            --argjson word_count "$word_count" \
+            '{ original_text: $original_text, translation: $translation, word_count: $word_count }')
+        curl --silent --show-error --fail -X POST "$EXPRESSIONS_API_URL" -H "Content-Type: application/json" -d "$json"
     else
         clean_translation=$(echo "$translation" | sed 's/\x1b\[[0-9;]*m//g' | sed 's/\x1b\[[0-9;]*24m//g' | head -n 1)
-        send_event_word "$current_text" "$clean_translation"
+            
+        local json
+        json=$(jq -n \
+            --arg word "$text" \
+            --arg translation "$clean_translation" \
+            '{ word: $word, translation: $translation }')
+        
+        curl --silent --show-error --fail -X POST "$WORDS_API_URL" -H "Content-Type: application/json" -d "$json"
     fi
-}
-
-send_event() {
-    local text="$1" word_count="$2" translation="$3"
-    local json
-    json=$(jq -n \
-        --arg original_text "$text" \
-        --arg translation "$translation" \
-        --argjson word_count "$word_count" \
-        '{ original_text: $original_text, translation: $translation, word_count: $word_count }')
-    
-    curl --silent --show-error --fail -X POST "$EXPRESSIONS_API_URL" -H "Content-Type: application/json" -d "$json"
-}
-
-send_event_word() {
-    local text="$1" translation="$2"
-    local json
-    json=$(jq -n \
-        --arg word "$text" \
-        --arg translation "$translation" \
-        '{ word: $word, translation: $translation }')
-    
-    curl --silent --show-error --fail -X POST "$WORDS_API_URL" -H "Content-Type: application/json" -d "$json"
 }
 
 translate_text() {
