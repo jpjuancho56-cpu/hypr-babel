@@ -34,6 +34,20 @@ if [[ "$1" == "--play" ]]; then
     exit 0
 fi
 
+# --- FUNCIÓN AUXILIAR DE NORMALIZACIÓN ---
+normalize_text() {
+    local text="$1"
+    printf '%s' "$text" | \
+        # 1. Insertar espacio antes de cada mayúscula (camelCase/PascalCase)
+        sed -E 's/([A-Z])/ \1/g' | \
+        # 2. Convertir mayúsculas a minúsculas y reemplazar '_', '.', '-' por espacios
+        tr '[:upper:]_.-' '[:lower:]   ' | \
+        # 3. Comprimir múltiples espacios en uno solo
+        tr -s ' ' | \
+        # 4. Eliminar espacios al inicio y al final de la cadena
+        sed 's/^ *//;s/ *$//'
+}
+
 # --- FUNCIONES DE PROCESAMIENTO ---
 hypr_trans_handle_clipboard() {
     local current_text="$1"
@@ -46,7 +60,7 @@ hypr_trans_handle_clipboard() {
     fi
 
     clear
-    normalized_text=$(printf '%s' "$current_text" | tr '_.-' '   ')
+    normalized_text=$(normalize_text "$current_text")
     word_count=$(printf '%s' "$current_text" | tr '_-' '  ' | wc -w)
     
     detected_language=$(trans -no-ansi -identify "$current_text" | awk '/^Code/ {print tolower($2)}' | cut -d'-' -f1)
