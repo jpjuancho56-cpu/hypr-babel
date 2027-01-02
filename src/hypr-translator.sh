@@ -49,13 +49,7 @@ hypr_trans_handle_clipboard() {
     normalized_text=$(printf '%s' "$current_text" | tr '_' ' ')
     word_count=$(printf '%s' "$current_text" | tr '_-' '  ' | wc -w)
     
-    echo -e "cantidad de palabras: ${word_count}"
     detected_language=$(trans -no-ansi -identify "$current_text" | awk '/^Code/ {print tolower($2)}' | cut -d'-' -f1)
-
-    echo -e "${HYPR_TRANS_BLUE}✨ hypr-translate (Modo Persistente) ✨${ENDCOLOR}"
-    echo -e "${HYPR_TRANS_GRAY}Traducción actualizada con atajo de teclado${ENDCOLOR}"
-    echo -e "${HYPR_TRANS_GRAY}--------------------------------------------------${ENDCOLOR}"
-    echo ""
 
     if ((word_count < LONG_TRANSLATION_THRESHOLD)); then
         echo -e "${HYPR_TRANS_BLUE}📝 Original:${ENDCOLOR}"
@@ -65,7 +59,7 @@ hypr_trans_handle_clipboard() {
     translation=$(translate_text "$normalized_text" "$detected_language" "$word_count")
     echo "$detected_language $normalized_text" > "$STATE_FILE"
 
-    echo -e "${HYPR_TRANS_GREEN}🌐 Traducción (Español):${ENDCOLOR}"
+    echo -e "${HYPR_TRANS_GREEN}🌐 Traducción:${ENDCOLOR}"
     echo "$translation"
     echo ""
 }
@@ -122,7 +116,6 @@ rm -f /tmp/hypr_trans_trigger
 clear
 echo -e "${HYPR_TRANS_BLUE}✨ hypr-translate (Modo Persistente) ✨${ENDCOLOR}"
 echo -e "${HYPR_TRANS_GRAY}Esperando selección...${ENDCOLOR}"
-echo -e "${HYPR_TRANS_GRAY}Presiona tu atajo de envío para traducir.${ENDCOLOR}"
 echo -e "${HYPR_TRANS_GRAY}--------------------------------------------------${ENDCOLOR}"
 
 while true; do
