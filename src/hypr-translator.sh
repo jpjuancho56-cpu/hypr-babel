@@ -46,14 +46,14 @@ hypr_trans_handle_clipboard() {
     fi
 
     clear
-    normalized_text=$(printf '%s' "$current_text" | tr '_' ' ')
+    normalized_text=$(printf '%s' "$current_text" | tr '_.-' '   ')
     word_count=$(printf '%s' "$current_text" | tr '_-' '  ' | wc -w)
     
     detected_language=$(trans -no-ansi -identify "$current_text" | awk '/^Code/ {print tolower($2)}' | cut -d'-' -f1)
 
     if ((word_count < LONG_TRANSLATION_THRESHOLD)); then
         echo -e "${HYPR_TRANS_BLUE}📝 Original:${ENDCOLOR}"
-        echo -e "$current_text"
+        echo -e "$normalized_text"
     fi
 
     translation=$(translate_text "$normalized_text" "$detected_language" "$word_count")
